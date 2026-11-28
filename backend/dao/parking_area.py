@@ -50,7 +50,7 @@ class ParkingAreaDAO:
                 params.update(bbox)
 
             full_sql = " WHERE " + " AND ".join(where_conditions) if where_conditions else ""
-                    
+
             count_query = f"""
             SELECT COUNT(*) AS result
             FROM parking_area
@@ -166,6 +166,44 @@ class ParkingAreaDAO:
             cur.execute(query, (parking_area_id,))
             result = cur.fetchone()
             return result is not None
+        finally:
+            cur.close()
+            self.pool.putconn(conn)
+
+    def get_parking_areas_by_geom(self, limit:int, offset: int, name:Optional[str]=None, bbox: Optional[dict]=None) -> dict:
+        conn = self.pool.getconn()
+        try:
+            cur = conn.cursor(cursor_factory=DictCursor)
+            where_conditions = []
+            params: dict[str, Any] = {"limit": limit, "offset": offset}
+
+            if bbox is not None:
+                where_conditions.append("ST_Intersects(geom, ST_MakeEnvelope(%(min_lon)s, %(min_lat)s, %(max_lon)s, %(max_lat)s, 4326))")
+                params.update(bbox)
+
+            full_sql = " WHERE " + " AND ".join(where_conditions) if where_conditions else ""
+
+            count_query = f"""
+            SELECT COUNT(*) AS result
+            FROM parking_area
+            {full_sql}"""  
+                    
+            cur.execute(count_query, params)
+            result = cur.fetchone()['result'] #type: ignore
+                    
+            query = f"""
+            SELECT parking_area_id, name, capacity, ST_AsGeoJSON(geom)::json AS geom, created_at
+            FROM parking_area
+            {full_sql}
+            ORDER BY parking_area_id
+            LIMIT %(limit)s OFFSET %(offset)s"""
+        
+            cur.execute(query, params)
+            results = [dict(row) for row in cur.fetchall()]
+
+            if results is None:
+                return None #type: ignore
+            return {"items": results, "limit": limit, "offset": offset, "count": result}
         finally:
             cur.close()
             self.pool.putconn(conn)

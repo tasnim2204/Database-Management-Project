@@ -9,6 +9,7 @@ from handler.location_ping import LocationHandler, LocationPingCreate, LocationP
 from handler.trip import TripHandler, TripCreate, TripUpdate
 from handler.driver import DriverHandler, DriverCreate, DriverUpdate
 from handler.vehicle_assignment import VehicleAssignmentHandler, VehicleAssignmentCreate, VehicleAssignmentUpdate
+from handler.users import UserHandler, UserCreate
 
 app = FastAPI()
 # origins = [
@@ -196,3 +197,16 @@ async def update_vehicle_assignment(assignment_id: int, new_assignment_data: Veh
 @app.delete("/api/v1/vehicle-assignments/{assignment_id}", status_code=200)
 async def delete_vehicle_assignment(assignment_id: int):
     return VehicleAssignmentHandler().delete_vehicle_assignment(assignment_id)
+
+# --------------- PHASE III ADDITIONAL ENDPOINTS ----------------
+@app.post("/api/v1/users", status_code=200)
+async def create_user(new_user: UserCreate):
+    return UserHandler().create_user(new_user)
+
+@app.get("/api/v1/users/{username}", status_code=200)
+async def get_user_by_username(username: str):
+    return UserHandler().get_user_by_username(username)
+
+@app.get("/api/v1/parking-areas-by-geom", status_code=200)
+async def get_parking_areas_by_geom(limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]=None):
+    return ParkingHandler().get_parking_areas_by_geom(limit, offset, name, bbox)

@@ -3,3 +3,10 @@ export PGPASSWORD=dbfall26
 export PGHOST=localhost
 export PGPORT=8901
 export PGDATABASE=dbfall26
+
+postgresql://tasnim2204:pj4qwMtMhq0qMh8Tny8prDPo4vzEdbOF@dpg-dbias67lk1mc73fpaj0g-a.virginia-postgres.render.com/dbproject26
+export PGUSER=tasnim2204
+export PGPASSWORD=pj4qwMtMhq0qMh8Tny8prDPo4vzEdbOF
+export PGHOST=dpg-dbias67lk1mc73fpaj0g-a.virginia-postgres.render.com
+export PGPORT=5432
+export PGDATABASE=dbproject26
