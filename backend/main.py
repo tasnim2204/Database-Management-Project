@@ -210,3 +210,7 @@ async def get_user_by_username(username: str):
 @app.get("/api/v1/parking-areas-by-geom", status_code=200)
 async def get_parking_areas_by_geom(limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]=None):
     return ParkingHandler().get_parking_areas_by_geom(limit, offset, name, bbox)
+
+@app.get("/api/v1/location-pings-daily-counts")
+async def get_pings_daily_counts(from_ts: Optional[str]=None, to_ts: Optional[str]=None):
+    return LocationHandler().get_pings_daily_counts(from_ts,to_ts)

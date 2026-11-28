@@ -244,3 +244,25 @@ class LocationPingDAO:
         finally:
             cur.close()
             self.pool.putconn(conn)
+
+    # ---------- PHASE III FUNCTIONS ----------
+    def get_pings_daily_counts(self, from_ts: Optional[str]=None, to_ts:Optional[str]=None):
+        conn = self.pool.getconn()
+        params: dict[str, Any] = {"from_ts": from_ts, "to_ts":to_ts}
+        try:
+            cur = conn.cursor(cursor_factory=DictCursor)
+            query = """
+            SELECT date_trunc('day', ts)::date AS day,
+            COUNT(*) AS count
+            FROM location_ping
+            WHERE (%(from_ts)s IS NULL OR ts >= %(from_ts)s)
+            AND (%(to_ts)s IS NULL OR ts <= %(to_ts)s)
+            GROUP BY day
+            ORDER BY day ASC;"""
+
+            cur.execute(query, params)
+
+            return [dict(row) for row in cur.fetchall()]
+        finally:
+            cur.close()
+            self.pool.putconn(conn)

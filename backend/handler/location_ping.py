@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ValidationError, field_validator
 from typing import Optional, Any
 from dao.location_ping import LocationPingDAO
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import HTTPException
 
 class LocationPingCreate(BaseModel):
@@ -205,3 +205,28 @@ class LocationHandler:
         if result is None:
             raise HTTPException(status_code=400, detail="Invalid query parameters.")
         return result
+
+    def get_pings_daily_counts(self, from_ts: Optional[str]=None, to_ts:Optional[str]=None):
+        dao = LocationPingDAO()
+        
+        def parse_ts(value: Optional[str]):
+            if value is None:
+                return None
+            try:
+                dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if dt.tzinfo is not None:
+                    dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+                return dt
+            except ValueError:
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+        from_dt = parse_ts(from_ts)
+        to_dt = parse_ts(to_ts)
+        if from_dt is not None and to_dt is not None and from_dt > to_dt:
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+        try:
+            items = dao.get_pings_daily_counts(from_dt, to_dt) #type: ignore
+            return {"items": items, "from_ts":from_dt, "to_ts": to_dt}
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid query parameter values.")
