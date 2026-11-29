@@ -267,7 +267,7 @@ class LocationPingDAO:
             cur.close()
             self.pool.putconn(conn)
 
-    def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[str]=None):
+    def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[dict]=None):
         conn = self.pool.getconn()
         try:
             cur = conn.cursor(cursor_factory=DictCursor)
