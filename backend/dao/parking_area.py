@@ -170,7 +170,7 @@ class ParkingAreaDAO:
             cur.close()
             self.pool.putconn(conn)
 
-    def get_parking_areas_by_geom(self, limit:int, offset: int, name:Optional[str]=None, bbox: Optional[dict]=None) -> dict:
+    def get_parking_areas_with_geom(self, limit:int, offset: int, name:Optional[str]=None, bbox: Optional[dict]=None) -> dict:
         conn = self.pool.getconn()
         try:
             cur = conn.cursor(cursor_factory=DictCursor)

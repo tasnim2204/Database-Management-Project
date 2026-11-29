@@ -15,7 +15,7 @@ if "user_id" not in st.session_state:
 
 if st.session_state.user_id is None:
     st.warning("Please log in or sign up to view this page.")
-    st.page_link("pages/2login_in_page.py", label="Log In")
+    st.page_link("pages/2login_page.py", label="Log In")
     st.page_link("pages/1sign_up_page.py", label="Sign Up")
     st.stop()
 

@@ -248,3 +248,51 @@ class RoadSegmentDAO:
         finally:
             cur.close()
             self.pool.putconn(conn)
+
+    # ---------- PHASE III FUNCTIONS -----------
+    def get_road_segments_with_geom(self, limit: int, offset: int, name: Optional[str]=None, min_speed_kph: Optional[int]=None, max_speed_kph: Optional[int]=None, bbox: Optional[dict]=None):
+        conn = self.pool.getconn()
+        try:
+            cur = conn.cursor(cursor_factory=DictCursor)
+            where_conditions = []
+            params: dict[str, Any] = {"limit": limit, "offset": offset}
+
+            if name:
+                where_conditions.append("name ILIKE %(name)s")
+                params["name"] = f"%{name.strip()}%"
+
+            if min_speed_kph is not None:
+                where_conditions.append("speed_limit_kph >= %(min_speed_kph)s")
+                params["min_speed_kph"] = min_speed_kph
+            if max_speed_kph is not None:
+                where_conditions.append("speed_limit_kph <= %(max_speed_kph)s")
+                params["max_speed_kph"] = max_speed_kph
+             
+            if bbox is not None:
+                where_conditions.append("ST_Intersects(geom, ST_MakeEnvelope(%(min_lon)s, %(min_lat)s, %(max_lon)s, %(max_lat)s, 4326))")
+                params.update(bbox)
+            
+            full_sql = " WHERE " + " AND ".join(where_conditions) if where_conditions else ""
+            
+            count_query = f"""
+            SELECT COUNT(*) AS result
+            FROM road_segment
+            {full_sql}"""  
+            
+            cur.execute(count_query, params)
+            result = cur.fetchone()['result'] #type: ignore
+            
+            query = f"""
+            SELECT road_id, name, speed_limit_kph, ST_AsGeoJSON(geom)::json AS geom, created_at
+            FROM road_segment
+            {full_sql}
+            ORDER BY road_id
+            LIMIT %(limit)s OFFSET %(offset)s"""
+
+            cur.execute(query, params)
+            results = [dict(row) for row in cur.fetchall()]
+                        
+            return {"items": results, "limit": limit, "offset": offset, "count": result}
+        finally:
+            cur.close()
+            self.pool.putconn(conn)

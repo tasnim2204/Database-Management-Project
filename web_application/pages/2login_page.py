@@ -31,7 +31,7 @@ if st.button("Log In"):
 
                 if stored_password and bcrypt.checkpw(password.encode("utf-8"), stored_password.encode("utf-8")):
                     st.session_state.user_id = user.get("user_id")
-                    st.toast("Login successful!")
+                    st.toast("Login successful. Welcome back!")
                 elif response.status_code == 404:
                     st.toast("Invalid username or password")
             else:

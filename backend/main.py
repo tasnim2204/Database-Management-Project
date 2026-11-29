@@ -208,9 +208,13 @@ async def get_user_by_username(username: str):
     return UserHandler().get_user_by_username(username)
 
 @app.get("/api/v1/parking-areas-by-geom", status_code=200)
-async def get_parking_areas_by_geom(limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]=None):
-    return ParkingHandler().get_parking_areas_by_geom(limit, offset, name, bbox)
+async def get_parking_areas_with_geom(limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]=None):
+    return ParkingHandler().get_parking_areas_with_geom(limit, offset, name, bbox)
 
 @app.get("/api/v1/location-pings-daily-counts")
 async def get_pings_daily_counts(from_ts: Optional[str]=None, to_ts: Optional[str]=None):
     return LocationHandler().get_pings_daily_counts(from_ts,to_ts)
+
+@app.get("/api/v1/road-segments-with-geom", status_code=200)
+async def get_road_segments_with_geom(limit: int, offset: int, name: Optional[str]=None, min_speed_kph: Optional[int]=None, max_speed_kph: Optional[int]=None, bbox: Optional[str]=None):
+    return RoadHandler().get_road_segments_with_geom(limit, offset, name, min_speed_kph, max_speed_kph, bbox)

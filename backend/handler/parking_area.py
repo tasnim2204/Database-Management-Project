@@ -191,7 +191,7 @@ class ParkingHandler:
         return {"message": "Parking area deleted successfully.", 
                 "parking_area_id": parking_area_id}
 
-    def get_parking_areas_by_geom(self, limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]= None):
+    def get_parking_areas_with_geom(self, limit: int, offset: int, name: Optional[str]=None, bbox: Optional[str]= None):
         dao = ParkingAreaDAO()
         
         if limit < 0 or offset < 0:
@@ -220,7 +220,7 @@ class ParkingHandler:
             bbox_params = dict(min_lon=min_lon, min_lat=min_lat,
                                max_lon=max_lon, max_lat=max_lat)
                     
-        result = dao.get_parking_areas(limit, offset, name, bbox_params)
+        result = dao.get_parking_areas_with_geom(limit, offset, name, bbox_params)
         if result is None:
             raise HTTPException(status_code=400, detail="Invalid query parameter values.")
         return result

@@ -223,3 +223,40 @@ class RoadHandler:
             raise HTTPException(status_code=422, detail="A query parameter fails type or range validation.")
         except Exception:
             raise HTTPException(status_code=500, detail="The service could not complete the request.")
+
+    def get_road_segments_with_geom(self, limit: int, offset: int, name: Optional[str]=None, min_speed_kph: Optional[int]=None, max_speed_kph: Optional[int]=None, bbox: Optional[str]=None):
+        dao = RoadSegmentDAO()
+        
+        if limit < 0 or offset < 0:
+            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
+
+        if min_speed_kph is not None and min_speed_kph < 0:
+            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
+        if max_speed_kph is not None and max_speed_kph < 0:
+            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
+        if min_speed_kph is not None and max_speed_kph is not None and min_speed_kph > max_speed_kph:
+            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
+        
+        bbox_params=None
+        if bbox and bbox.strip():
+            try:
+                parts = [float(p.strip()) for p in bbox.split(",")]
+                if len(parts) != 4:
+                    raise ValueError
+                min_lon, min_lat, max_lon, max_lat = parts
+            except ValueError:
+                raise HTTPException(400, "Invalid query parameter values.")
+
+            if not (-180 <= min_lon <= 180 and -180 <= max_lon <= 180):
+                raise HTTPException(400, "Invalid query parameter values.")
+            if not (-90 <= min_lat <= 90 and -90 <= max_lat <= 90):
+                raise HTTPException(400, "Invalid query parameter values.")
+            if min_lon >= max_lon or min_lat >= max_lat:
+                raise HTTPException(400, "Invalid query parameter values.")
+
+            bbox_params = dict(min_lon=min_lon, min_lat=min_lat,
+                               max_lon=max_lon, max_lat=max_lat)
+        try:
+            return dao.get_road_segments_with_geom(limit, offset, name, min_speed_kph, max_speed_kph, bbox_params)
+        except ValueError:
+            raise HTTPException(400, "Invalid query parameter values.")

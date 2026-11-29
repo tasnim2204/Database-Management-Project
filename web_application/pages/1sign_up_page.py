@@ -22,13 +22,13 @@ if st.button("Sign Up"):
             response = requests.post("http://127.0.0.1:8000/api/v1/users", json={"username": username, "password": password})
             # response = requests.post("https://database-management-project.onrender.com/api/v1/users", json={"username": username, "password": password})
             if response.status_code == 201:
-                st.toast("Sign up successful!")
+                st.toast("Sign up successful. Welcome!")
             else:
                 st.toast(f"Sign up failed! — {response.text}")
         except requests.RequestException:
             st.toast("Could not reach the server.")
 
-st.page_link("pages/2login_in_page.py", label="Already have an account? Login instead!")
+st.page_link("pages/2login_page.py", label="Already have an account? Login instead!")
 
 if st.session_state.user_id is None:
     st.stop()
