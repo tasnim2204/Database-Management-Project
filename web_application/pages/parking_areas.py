@@ -96,7 +96,7 @@ def get_parking_areas(limit=500, offset=0, name=None, bbox=None):
             params["bbox"] = ",".join(map(str, bbox)) #type: ignore
 
     try:
-        response = requests.get(f"{BASE}/api/v1/parking-areas-by-geom", params=params)
+        response = requests.get(f"{BASE}/api/v1/parking-areas-with-geom", params=params)
         response.raise_for_status()
         return response.json()
     except Exception as e:
@@ -153,7 +153,7 @@ with map_col:
                     "polyline": False,
                     "circle": False,
                     "marker": False,
-                    "circlemaker": False })
+                    "circlemarker": False })
     draw.add_to(m)
 
     if st.session_state.parking_drawn_feature:

@@ -266,3 +266,50 @@ class LocationPingDAO:
         finally:
             cur.close()
             self.pool.putconn(conn)
+
+    def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[str]=None):
+        conn = self.pool.getconn()
+        try:
+            cur = conn.cursor(cursor_factory=DictCursor)
+            where_conditions = []
+            params: dict[str, Any] = {"vehicle_id": vehicle_id, "from_ts": from_ts, "to_ts":to_ts}
+
+            if vehicle_id is not None:
+                where_conditions.append("vehicle_id = %(vehicle_id)s")
+                params["vehicle_id"] = vehicle_id
+            if from_ts is not None:
+                where_conditions.append("ts >= %(from_ts)s")
+                params["from_ts"] = from_ts
+            if to_ts is not None:
+                where_conditions.append("ts <= %(to_ts)s")
+                params["to_ts"] = to_ts
+
+            if bbox is not None:
+                where_conditions.append("ST_Intersects(geom, ST_MakeEnvelope(%(min_lon)s, %(min_lat)s, %(max_lon)s, %(max_lat)s, 4326))")
+                params.update(bbox) #type: ignore
+
+            full_sql = " WHERE " + " AND ".join(where_conditions) if where_conditions else ""
+                    
+            count_query = f"""
+            SELECT COUNT(*) AS result
+            FROM location_ping
+            {full_sql}"""  
+                    
+            cur.execute(count_query, params)
+            result = cur.fetchone()['result'] #type: ignore
+                    
+            query = f"""
+            SELECT DISTINCT ON (vehicle_id)
+                ping_id, vehicle_id, ts, speed_kph, heading_deg,
+                ST_AsGeoJSON(geom)::json AS geom
+            FROM location_ping
+            {full_sql}
+            ORDER BY vehicle_id, ts DESC, ping_id DESC;"""
+        
+            cur.execute(query, params)
+            results = [dict(row) for row in cur.fetchall()]
+                                
+            return {"items": results, "count": result}
+        finally:
+            cur.close()
+            self.pool.putconn(conn)

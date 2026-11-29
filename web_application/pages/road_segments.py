@@ -169,7 +169,7 @@ with map_col:
                     "polyline": False,
                     "circle": False,
                     "marker": False,
-                    "circlemaker": False })
+                    "circlemarker": False })
     draw.add_to(m)
 
     if st.session_state.road_drawn_feature:
