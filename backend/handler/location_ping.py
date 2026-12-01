@@ -274,5 +274,5 @@ class LocationHandler:
             bbox_params = dict(min_lon=min_lon, min_lat=min_lat,
                                max_lon=max_lon, max_lat=max_lat)
 
-        result = dao.get_location_pings_with_geom(vehicle_id, str(from_dt), str(to_dt), bbox_params)
+        result = dao.get_location_pings_with_geom(vehicle_id, from_dt, to_dt, bbox_params) #type: ignore
         return result

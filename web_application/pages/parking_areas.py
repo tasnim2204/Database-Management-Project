@@ -25,8 +25,8 @@ with st.sidebar:
 
 st.markdown("# Parking Areas")
 
-# BASE = "https://database-management-project.onrender.com"
-BASE = "http://127.0.0.1:8000"
+BASE = "https://database-management-project.onrender.com"
+# BASE = "http://127.0.0.1:8000"
 DEFAULT_PARKING_MAP_CENTER =[18.19, -67.14]
 DEFAULT_PARKING_MAP_ZOOM = 12
 

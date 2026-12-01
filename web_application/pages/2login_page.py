@@ -23,8 +23,8 @@ if st.button("Log In"):
         st.toast("Username and password are required.")
     else:
         try:
-            response = requests.get(f"http://127.0.0.1:8000/api/v1/users/{username}", json={"username": username, "password": password})
-            # response = requests.post("https://database-management-project.onrender.com/api/v1/users", json={"username": username, "password": password})
+            # response = requests.get(f"http://127.0.0.1:8000/api/v1/users/{username}", json={"username": username, "password": password})
+            response = requests.post("https://database-management-project.onrender.com/api/v1/users", json={"username": username, "password": password})
             if response.status_code == 200:
                 user = response.json()
                 stored_password = user.get("password")

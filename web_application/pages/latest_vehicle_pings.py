@@ -25,8 +25,8 @@ with st.sidebar:
 
 st.markdown("# Latest Vehicle Location")
 
-# BASE = "https://database-management-project.onrender.com"
-BASE = "http://127.0.0.1:8000"
+BASE = "https://database-management-project.onrender.com"
+# BASE = "http://127.0.0.1:8000"
 DEFAULT_MAP_CENTER =[18.19, -67.14]
 DEFAULT_MAP_ZOOM = 12
 
@@ -59,11 +59,7 @@ with reset_col:
 def get_latest_pings(bbox=None):
     params = {}
     if bbox:
-        if isinstance(bbox, str):
-            clean_bbox = bbox.replace("[", "").replace("]", "").replace(" ", "")
-            params["bbox"] = clean_bbox #type: ignore
-        else:
-            params["bbox"] = ",".join(map(str, bbox)) #type: ignore
+        params["bbox"] = bbox
 
     try:
         response = requests.get(f"{BASE}/api/v1/location-pings-with-geom", params=params)
@@ -80,7 +76,6 @@ def get_vehicle(vehicle_id):
         return response.json()
     except Exception:
         return None
-
 
 st.subheader("Latest Location Pings")
 
@@ -157,15 +152,6 @@ with map_col:
                            "color": "#df0e8b", 
                            "weight": 3,
                            "fill": False }).add_to(m)
-    for it in data_items:
-        geom = it.get("geom")
-        if geom:
-            gj = folium.GeoJson(geom,
-                                style_function=lambda x: {
-                                    "color": "#1a82e4",
-                                    "fillColor": "#4ec9e5",
-                                    "fillOpacity": 0.6,
-                                    "weight": 3,}).add_to(m)
 
     for it in items:
         geom = it.get("geom")
@@ -180,11 +166,11 @@ with map_col:
         folium.Marker(location=[lat,lon],
                       icon=icon).add_to(m)
 
-    st_map = st_folium(m, width=700, height=500, key="latest_vehicle_map", returned_objects=["last_active_drawing", "last_clicked_object"])
+    st_map = st_folium(m, width=700, height=500, key="latest_vehicle_map", returned_objects=["last_active_drawing", "last_clicked"])
 
-    clicked = st_map.get("last_clicked_object")
-    if clicked and isinstance(clicked, dict) and "lat" in clicked and "lon" in clicked:
-        clicked_lon = clicked["lon"]
+    clicked = st_map.get("last_clicked")
+    if clicked and isinstance(clicked, dict) and "lat" in clicked and "lng" in clicked:
+        clicked_lon = clicked["lng"]
         clicked_lat = clicked["lat"]
 
         clicked_id = None
@@ -192,7 +178,7 @@ with map_col:
         best_coords = []
         for item in data_items:
             geom = item.get("geom")
-            if not geom and geom.get("type") != "Point":
+            if not geom or geom.get("type") != "Point":
                 continue
             lon,lat = geom.get("coordinates", [None, None])
             if lon is None or lat is None:
@@ -203,6 +189,7 @@ with map_col:
                 closest_distance = distance
                 clicked_id = item.get("ping_id")
                 best_coords = (lat, lon)
+        
         if closest_distance is not None and closest_distance <= 1e-3 and clicked_id is not None and clicked_id != st.session_state.latest_selected_id:
             st.session_state.latest_selected_id = clicked_id
             if closest_distance:
@@ -211,12 +198,14 @@ with map_col:
 
     drawn = st_map.get("last_active_drawing")
     if drawn and isinstance(drawn, dict) and drawn.get("geometry"):
-        st.session_state.latest_selected_id = None
-        st.session_state.latest_drawn_feature = {
+        new_feature = {
             "type" : "Feature",
             "geometry": drawn["geometry"],
             "properties": drawn.get("properties", {})
         }
+        if new_feature != st.session_state.latest_drawn_feature:
+            st.session_state.latest_selected_id = None
+            st.session_state.latest_drawn_feature = new_feature
 
         coords = drawn["geometry"].get("coordinates")
         if coords:
@@ -271,7 +260,7 @@ with table_col:
             "speed_kph": i.get("speed_kph"),
             "heading_deg" : i.get("heading_deg"),
             "geom": i.get("geom", {}).get("coordinates") if i.get("geom") else None,
-        } for i in data_items]
+        } for i in items]
         st.table(table)
     else:
         st.write("No locations pings to display.")

@@ -26,8 +26,8 @@ with st.sidebar:
 
 st.markdown("# Daily Ping Counter")
 
-# BASE = "https://database-management-project.onrender.com"
-BASE = "http://127.0.0.1:8000"
+BASE = "https://database-management-project.onrender.com"
+# BASE = "http://127.0.0.1:8000"
 
 if "ping_counts" not in st.session_state:
     st.session_state.ping_counts = []
