@@ -1,6 +1,7 @@
 import extract
 import pandas as pd
 from pathlib import Path
+import bcrypt
 
 # TODO: CONVERT THIS TO LOOK LIKE HOW MIGUEL DOCUMENTED HIS FILE
 
@@ -132,6 +133,9 @@ def transform_all():
             raise ValueError(f"No transform is defined for table '{table_name}'")
         dataframe = extract.extract(str(parquet_path))
         transformed[table_name] = TRANSFORMS[table_name](dataframe)
+
+    print("Generating dummy users table... coming through!")
+    transformed["users"] = pd.DataFrame(columns=["username", "password"])
 
     return transformed
 

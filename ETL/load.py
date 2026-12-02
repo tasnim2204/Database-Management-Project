@@ -20,7 +20,8 @@ load_order: list[str] = [
     'road_segment',
     'location_ping',
     'vehicle_assignment',
-    'trip'
+    'trip',
+    'users'
 ]
 
 # Maps which tables have spatial data and the exact names of their PostGIS geometry columns

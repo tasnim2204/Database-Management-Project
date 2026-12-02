@@ -29,8 +29,8 @@ class UserDAO:
             conn.commit()
             return {"user_id": user_id, "username": username}
         finally:
-            self.pool.putconn(conn)
             cur.close()
+            self.pool.putconn(conn)
 
     def get_user_by_username(self, username):
         conn = self.pool.getconn()
@@ -48,6 +48,5 @@ class UserDAO:
                 return None
             return {"user_id": result[0], "username": result[1], "password": result[2]}
         finally:
-            self.pool.putconn(conn)
             cur.close()
-    
+            self.pool.putconn(conn)

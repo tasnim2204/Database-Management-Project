@@ -199,7 +199,7 @@ async def delete_vehicle_assignment(assignment_id: int):
     return VehicleAssignmentHandler().delete_vehicle_assignment(assignment_id)
 
 # --------------- PHASE III ADDITIONAL ENDPOINTS ----------------
-@app.post("/api/v1/users", status_code=200)
+@app.post("/api/v1/users", status_code=201)
 async def create_user(new_user: UserCreate):
     return UserHandler().create_user(new_user)
 
