@@ -276,3 +276,33 @@ class LocationHandler:
 
         result = dao.get_location_pings_with_geom(vehicle_id, from_dt, to_dt, bbox_params) #type: ignore
         return result
+
+    def get_breadcrumbs(self, limit, offset, vehicle_id, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
+        dao = LocationPingDAO()
+
+        if limit < 0 or offset < 0:
+            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
+
+        def parse_ts(value: Optional[str]):
+            if value is None:
+                return None
+            try:
+                dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if dt.tzinfo is not None:
+                    dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+                return dt
+            except Exception:
+                raise HTTPException(status_code=400, detail="Invalid query parameters.")
+
+        from_dt = parse_ts(from_ts)
+        to_dt = parse_ts(to_ts)
+        if from_dt is not None and to_dt is not None and from_dt > to_dt:
+            raise HTTPException(status_code=400, detail="Invalid query parameters.")
+
+        if not dao.vehicle_exists(vehicle_id):
+            raise HTTPException(status_code=404, detail="vehicle_id does not exist.")
+
+        try:
+            return dao.get_breadcrumbs(limit, offset, vehicle_id, from_dt, to_dt) #type: ignore
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid query parameters.")

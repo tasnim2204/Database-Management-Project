@@ -223,6 +223,6 @@ async def get_road_segments_with_geom(limit: int, offset: int, name: Optional[st
 async def get_location_pings_with_geom(vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[str]=None):
     return LocationHandler().get_location_pings_with_geom(vehicle_id, from_ts, to_ts, bbox)
 
-@app.get("/api/v1/vehicles/{vehicle_id}/breadcrumb", status_code=200)
-async def get_vehicle_trips(vehicle_id: int, limit: int, offset: int, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
-    return VehicleHandler().get_vehicle_trips(vehicle_id, limit, offset, from_ts, to_ts)
+@app.get("/api/v1/vehicles/{vehicle_id}/breadcrumbs", status_code=200)
+async def get_breadcrumbs(limit:int, offset: int, vehicle_id: int, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
+    return LocationHandler().get_breadcrumbs(limit, offset, vehicle_id, from_ts, to_ts)

@@ -24,7 +24,7 @@ if st.button("Log In"):
     else:
         try:
             # response = requests.get(f"http://127.0.0.1:8000/api/v1/users/{username}", json={"username": username, "password": password})
-            response = requests.get("https://database-management-project.onrender.com/api/v1/users/{username}", json={"username": username, "password": password})
+            response = requests.get(f"https://database-management-project.onrender.com/api/v1/users/{username.strip()}")
             if response.status_code == 200:
                 user = response.json()
                 stored_password = user.get("password")
@@ -32,7 +32,7 @@ if st.button("Log In"):
                 if stored_password and bcrypt.checkpw(password.encode("utf-8"), stored_password.encode("utf-8")):
                     st.session_state.user_id = user.get("user_id")
                     st.toast("Login successful. Welcome back!")
-                elif response.status_code == 404:
+                elif response.status_code == 400:
                     st.toast("Invalid username or password")
             else:
                 st.toast(f"Log in failed! — {response.text}")

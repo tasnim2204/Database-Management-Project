@@ -49,6 +49,8 @@ with st.form("ping_counts_form"):
             data = response.json()
             st.session_state.ping_counts = data.get("items", [])
             st.rerun()
+        except requests.ReadTimeout:
+            st.error("Request timed out while fetching ping counts.")
         except Exception as e:
             st.error(f"Error fetching ping counts: {e}")
 

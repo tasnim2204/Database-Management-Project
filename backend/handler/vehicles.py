@@ -173,33 +173,3 @@ class VehicleHandler:
         if result is None:
             return HTTPException(status_code=404, detail="vehicle_id does not exist.")
         return result
-
-    def get_vehicle_trips(self, vehicle_id, limit, offset, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
-        dao = VehicleDAO()
-
-        if vehicle_id <= 0:
-            raise HTTPException(status_code=404, detail="vehicle_id does not exist.")    
-        if limit < 0 or offset < 0:
-            raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-
-        def parse_ts(value: Optional[str]):
-            if value is None:
-                return None
-            try:
-                dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-                if dt.tzinfo is not None:
-                    dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-                return dt
-            except ValueError:
-                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-
-        from_dt = parse_ts(from_ts)
-        to_dt = parse_ts(to_ts)
-        if from_dt is not None and to_dt is not None and from_dt > to_dt:
-            raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-
-        if not dao.vehicle_exists(vehicle_id):
-            raise HTTPException(status_code=404, detail="vehicle_id does not exist.")
-
-        result = dao.get_vehicle_trips(vehicle_id, limit, offset, from_dt, to_dt) #type: ignore
-        return result
