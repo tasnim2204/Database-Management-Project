@@ -25,8 +25,8 @@ with st.sidebar:
 
 st.markdown("# Vehicle Breadcrumb")
 
-# BASE = "https://database-management-project.onrender.com"
-BASE = "http://127.0.0.1:8000"
+BASE = "https://database-management-project.onrender.com"
+# BASE = "http://127.0.0.1:8000"
 DEFAULT_MAP_CENTER = [18.19, -67.14]
 DEFAULT_MAP_ZOOM = 12
 
@@ -95,12 +95,6 @@ with info_col:
 
 with map_col:
     m = folium.Map(location=st.session_state.map_center, zoom_start=st.session_state.map_zoom)
-
-    if st.session_state.vehicle_geom:
-        folium.GeoJson(st.session_state.vehicle_geom,
-                       style_function=lambda x: {
-                           "color": "#1a82e4", 
-                           "weight": 4},).add_to(m)
 
     if st.session_state.vehicle_geom and isinstance(st.session_state.vehicle_geom, dict):
         coords = st.session_state.vehicle_geom.get("coordinates")
