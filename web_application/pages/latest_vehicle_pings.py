@@ -56,12 +56,12 @@ def get_latest_pings(bbox=None):
     if bbox:
         params["bbox"] = bbox
     try:
-        resp = requests.get(f"{BASE}/api/v1/location-pings-with-geom",params=params)
+        resp = requests.get(f"{BASE}/api/v1/location-pings-with-geom/test",params=params)
         resp.raise_for_status()
         return resp.json()
     except requests.ReadTimeout:
         try:
-            resp = requests.get(f"{BASE}/api/v1/location-pings-with-geom",params=params)
+            resp = requests.get(f"{BASE}/api/v1/location-pings-with-geom/test",params=params)
             resp.raise_for_status()
             return resp.json()
         except Exception as e:
@@ -108,7 +108,7 @@ with map_col:
     if st.session_state.selected_id is not None:
         st.caption(f"Selected ping: {st.session_state.selected_id}")
 
-    data = get_latest_pings(bbox=None)
+    data = get_latest_pings(bbox=chosen_bbox)
     data_items = data.get("items", [])
 
     if chosen_bbox:
@@ -143,7 +143,7 @@ with map_col:
                 draw_options={
                     "polyline": False,
                     "circle": False,
-                    "marker": True,
+                    "marker": False,
                     "circlemarker": False,},)
     draw.add_to(m)
 
@@ -163,7 +163,7 @@ with map_col:
         if lon is None or lat is None:
             continue
 
-        kw = {"prefix": "fa", "color": "#355BD6", "icon": "car"}
+        kw = {"prefix": "fa", "color": "#398FEC", "icon": "car"}
         icon = folium.Icon(**kw) #type: ignore
         folium.Marker(location=[lat, lon],
                       icon=icon).add_to(m)

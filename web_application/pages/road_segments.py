@@ -103,12 +103,12 @@ def get_road_segments(limit=500, offset=0, name=None, bbox=None):
     if bbox:
         params["bbox"] = bbox
     try:
-        resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom/test",params=params)
+        resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom",params=params)
         resp.raise_for_status()
         return resp.json()
     except requests.ReadTimeout:
         try:
-            resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom/test",params=params)
+            resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom",params=params)
             resp.raise_for_status()
             return resp.json()
         except Exception as e:
