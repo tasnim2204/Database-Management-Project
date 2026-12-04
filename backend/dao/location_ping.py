@@ -269,7 +269,7 @@ class LocationPingDAO:
             cur.close()
             self.pool.putconn(conn)
 
-    def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[dict]=None):
+    def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[datetime]=None, to_ts: Optional[datetime]=None, bbox: Optional[dict[str, float]] = None):
         conn = self.pool.getconn()
         try:
             cur = conn.cursor(cursor_factory=DictCursor)
@@ -286,6 +286,10 @@ class LocationPingDAO:
                 where_conditions.append("ts <= %(to_ts)s")
                 params["to_ts"] = to_ts
 
+            if bbox is not None:
+                where_conditions.append("ST_Intersects(geom, ST_MakeEnvelope(%(min_lon)s, %(min_lat)s, %(max_lon)s, %(max_lat)s, 4326))")
+                params.update(bbox) #type: ignore
+
             full_sql = " WHERE " + " AND ".join(where_conditions) if where_conditions else ""
                     
             count_query = f"""
@@ -297,18 +301,12 @@ class LocationPingDAO:
             result = cur.fetchone()['result'] #type: ignore
                     
             query = f"""
-            WITH LatestPings AS (
-                SELECT DISTINCT ON (vehicle_id)
-                    ping_id, vehicle_id, ts, speed_kph, heading_deg, geom
-                FROM location_ping
-                ORDER BY vehicle_id, ts DESC, ping_id DESC
-            )            
-            SELECT lp.ping_id, lp.vehicle_id, lp.ts, lp.speed_kph, lp.heading_deg,
-            ST_AsGeoJSON(lp.geom)::json AS geom, v.plate_number
-            FROM LatestPings AS lp
-            JOIN vehicle v ON lp.vehicle_id = v.vehicle_id
+            SELECT DISTINCT ON (vehicle_id)
+                ping_id, vehicle_id, ts, speed_kph, heading_deg,
+                ST_AsGeoJSON(geom)::json AS geom
+            FROM location_ping
             {full_sql}
-            WEHERE ST_Intersects(geom, ST_MakeEnvelope(%(min_lon)s, %(min_lat)s, %(max_lon)s, %(max_lat)s, 4326));"""
+            ORDER BY vehicle_id, ts DESC, ping_id DESC;"""
 
             cur.execute(query, params)
             results = [dict(row) for row in cur.fetchall()]
@@ -318,13 +316,11 @@ class LocationPingDAO:
             cur.close()
             self.pool.putconn(conn)
 
-    def get_breadcrumbs(self, limit, offset, vehicle_id, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
+    def get_breadcrumbs(self, vehicle_id, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
         conn = self.pool.getconn()
         try:
             cur = conn.cursor(cursor_factory= DictCursor)
             params = {
-            "limit": limit,
-            "offset": offset,
             "vehicle_id": vehicle_id,
             "from_ts": from_ts,
             "to_ts": to_ts,

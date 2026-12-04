@@ -103,12 +103,12 @@ def get_road_segments(limit=500, offset=0, name=None, bbox=None):
     if bbox:
         params["bbox"] = bbox
     try:
-        resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom",params=params)
+        resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom/test",params=params)
         resp.raise_for_status()
         return resp.json()
     except requests.ReadTimeout:
         try:
-            resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom",params=params)
+            resp = requests.get(f"{BASE}/api/v1/road-segments-with-geom/test",params=params)
             resp.raise_for_status()
             return resp.json()
         except Exception as e:
@@ -120,7 +120,7 @@ def get_road_segments(limit=500, offset=0, name=None, bbox=None):
 
 st.subheader("Road Segment Information")
 
-with st.expander("BBox filter (enter min_lon,min_lat,max_lon,max_lat)"):
+with st.expander("Bbox filter (enter min_lon,min_lat,max_lon,max_lat)"):
     with st.form("bbox_form"):
         bbox_input = st.text_input("BBox",value=st.session_state.bbox or "",help="Format: min_lon,min_lat,max_lon,max_lat",)
         apply_col, clear_col = st.columns(2)

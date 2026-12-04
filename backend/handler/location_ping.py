@@ -234,54 +234,8 @@ class LocationHandler:
     def get_location_pings_with_geom(self, vehicle_id: Optional[int]=None, from_ts: Optional[str]=None, to_ts: Optional[str]=None, bbox: Optional[str]=None):
         dao = LocationPingDAO()
 
-        if vehicle_id is not None:
-            if vehicle_id <= 0:
-                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-
-        def parse_ts(value: Optional[str]):
-            if value is None:
-                return None
-            try:
-                dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-                if dt.tzinfo is not None:
-                    dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-                return dt
-            except ValueError:
-                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-
-        from_dt = parse_ts(from_ts)
-        to_dt = parse_ts(to_ts)
-        if from_dt is not None and to_dt is not None and from_dt > to_dt:
+        if vehicle_id is not None and vehicle_id <= 0:
             raise HTTPException(status_code=400, detail="Invalid query parameter values.")
-        
-        bbox_params=None
-        if bbox and bbox.strip():
-            try:
-                parts = [float(p.strip()) for p in bbox.split(",")]
-                if len(parts) != 4:
-                    raise ValueError
-                min_lon, min_lat, max_lon, max_lat = parts
-            except ValueError:
-                raise HTTPException(400, "Invalid query parameter values.")
-
-            if not (-180 <= min_lon <= 180 and -180 <= max_lon <= 180):
-                raise HTTPException(400, "Invalid query parameter values.")
-            if not (-90 <= min_lat <= 90 and -90 <= max_lat <= 90):
-                raise HTTPException(400, "Invalid query parameter values.")
-            if min_lon >= max_lon or min_lat >= max_lat:
-                raise HTTPException(400, "Invalid query parameter values.")
-
-            bbox_params = dict(min_lon=min_lon, min_lat=min_lat,
-                               max_lon=max_lon, max_lat=max_lat)
-
-        result = dao.get_location_pings_with_geom(vehicle_id, from_dt, to_dt, bbox_params) #type: ignore
-        return result
-
-    def get_breadcrumbs(self, limit, offset, vehicle_id, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
-        dao = LocationPingDAO()
-
-        if limit < 0 or offset < 0:
-            raise HTTPException(status_code=400, detail="Invalid or inconsistent filter values.")
 
         def parse_ts(value: Optional[str]):
             if value is None:
@@ -292,7 +246,55 @@ class LocationHandler:
                     dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
                 return dt
             except Exception:
-                raise HTTPException(status_code=400, detail="Invalid query parameters.")
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+        from_dt = parse_ts(from_ts)
+        to_dt = parse_ts(to_ts)
+        if from_dt is not None and to_dt is not None and from_dt > to_dt:
+            raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+        bbox_params: Optional[dict[str, float]] = None
+        if bbox is not None and bbox.strip() != "":
+            parts = [p.strip() for p in bbox.split(",")]
+            if len(parts) != 4:
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+            try:
+                min_lon, min_lat, max_lon, max_lat = map(float, parts)
+            except ValueError:
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+            if not (-180 <= min_lon <= 180 and -180 <= max_lon <= 180):
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+            if not (-90 <= min_lat <= 90 and -90 <= max_lat <= 90):
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+            if not (min_lon < max_lon and min_lat < max_lat):
+                raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+            bbox_params = {
+                "min_lon": min_lon,
+                "min_lat": min_lat,
+                "max_lon": max_lon,
+                "max_lat": max_lat,}
+
+        try:
+            return dao.get_location_pings_with_geom(vehicle_id, from_dt, to_dt, bbox_params) #type: ignore
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid query parameter values.")
+
+    def get_breadcrumbs(self, vehicle_id, from_ts: Optional[str]=None, to_ts: Optional[str]=None):
+        dao = LocationPingDAO()
+
+        def parse_ts(value: Optional[str]):
+            if value is None:
+                return None
+            try:
+                dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if dt.tzinfo is not None:
+                    dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+                return dt
+            except Exception as e:
+
+                raise HTTPException(status_code=400, detail=f"Invalid query parameters. Error: {e}")
 
         from_dt = parse_ts(from_ts)
         to_dt = parse_ts(to_ts)
@@ -303,6 +305,6 @@ class LocationHandler:
             raise HTTPException(status_code=404, detail="vehicle_id does not exist.")
 
         try:
-            return dao.get_breadcrumbs(limit, offset, vehicle_id, from_dt, to_dt) #type: ignore
-        except Exception:
-            raise HTTPException(status_code=400, detail="Invalid query parameters.")
+            return dao.get_breadcrumbs(vehicle_id, from_dt, to_dt) #type: ignore
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Invalid query parameters. Error: {e}")

@@ -19,7 +19,7 @@ if st.button("Sign Up"):
         st.toast("Username and password are required.")
     else:
         try:
-            # response = requests.post("http://127.0.0.1:8000/api/v1/users", json={"username": username, "password": password})
+            # resp = requests.post("http://127.0.0.1:8000/api/v1/users", json={"username": username, "password": password})
             resp = requests.post("https://database-management-project.onrender.com/api/v1/users", json={"username": username, "password": password})
             if resp.status_code in [201, 200]:
                 st.toast("Sign up successful. Welcome!")

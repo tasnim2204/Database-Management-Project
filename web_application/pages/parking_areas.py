@@ -67,14 +67,12 @@ def point_in_polygon(lon, lat, coords):
         return False
 
     j = vertices - 1
-    for i  in range(vertices):
+    for i in range(vertices):
         xi, yi = ring[i][0], ring[i][1]
         xj, yj = ring[j][0], ring[j][1]
-
         intersects = ((yi > lat) != (yj > lat)) and (
             lon < (xj - xi) * (lat - yi) / 
-            ((yj - yi) if (yj - yi) != 0 else 1e12) + xi)
-
+            ((yj - yi) if (yj - yi) != 0 else 1e-12) + xi)
         if intersects:
             inside = not inside
         j = i
@@ -82,7 +80,6 @@ def point_in_polygon(lon, lat, coords):
 
 def get_parking_areas(limit=10000, offset=0, name=None, bbox=None):
     params = {"limit": limit, "offset": offset}
-
     if name:
         params["name"] = name
     if bbox:

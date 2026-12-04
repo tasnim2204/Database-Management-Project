@@ -163,7 +163,7 @@ with map_col:
         if lon is None or lat is None:
             continue
 
-        kw = {"prefix": "fa", "color": "#31943f", "icon": "car"}
+        kw = {"prefix": "fa", "color": "#355BD6", "icon": "car"}
         icon = folium.Icon(**kw) #type: ignore
         folium.Marker(location=[lat, lon],
                       icon=icon).add_to(m)
