@@ -96,7 +96,7 @@ def point_near_linestring(lon, lat, coords, tol_deg=0.0005):
 
     return min_sq <= tol_deg * tol_deg
 
-def get_road_segments(limit=500, offset=0, name=None, bbox=None):
+def get_road_segments(limit=1000, offset=0, name=None, bbox=None):
     params = {"limit": limit, "offset": offset}
     if name:
         params["name"] = name
@@ -147,7 +147,7 @@ with map_col:
     if st.session_state.selected_id is not None:
         st.caption(f"Selected road segment: {st.session_state.selected_id}")
 
-    data = get_road_segments(limit=100, offset=0, bbox=chosen_bbox)
+    data = get_road_segments(limit=5000, offset=0, bbox=chosen_bbox)
     data_items = data.get("items", [])
 
     if st.session_state.selected_id is not None:
